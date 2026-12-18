@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #090713;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #100c20;
+    border-bottom: 1px solid #33205a;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #b88aff;
+}
+
+header span {
+    color: white;
+}
+
+.hero {
+    text-align: center;
+    padding: 65px 20px 35px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: #b47aff;
+}
+
+.hero p {
+    color: #aaa;
+    font-size: 16px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #151025;
+    border: 1px solid #49316f;
+    border-radius: 18px;
+    box-shadow: 0 0 30px #8c39ff20;
+}
+
+h2 {
+    color: #c49aff;
+    margin-bottom: 20px;
+}
+
+.upload-box {
+    border: 2px dashed #8755c9;
+    padding: 35px;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.upload-box:hover {
+    background: #25183b;
+    border-color: #c49aff;
+}
+
+.upload-box p {
+    color: #aaa;
+    margin: 10px;
+}
+
+input[type=file] {
+    display: none;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    background: #0d0918;
+    border: 1px solid #594080;
+    border-radius: 10px;
+    padding: 15px;
+    color: white;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+textarea:focus {
+    border-color: #bd85ff;
+}
+
+button {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg,#792bcb,#b66aff);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 20px #a75aff;
+}
+
+.analyze {
+    width: 100%;
+}
+
+#result {
+    display: none;
+    margin-top: 35px;
+    animation: fadeIn 0.8s;
+}
+
+.score-box {
+    text-align: center;
+    padding: 25px;
+    background: #211437;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.score {
+    font-size: 55px;
+    font-weight: bold;
+    color: #c18aff;
+}
+
+.result-card {
+    background: #211832;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.result-card h3 {
+    color: #c49aff;
+    margin-bottom: 12px;
+}
+
+.result-card p {
+    color: #ccc;
+    line-height: 1.8;
+}
+
+.progress {
+    height: 10px;
+    background: #443653;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg,#8136d6,#d1a0ff);
+    width: 0%;
+    transition: width 1s;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">AI <span>Resume Analyzer</span></div>
+    <div>Smart Career Assistant</div>
+</header>
+
+<section class="hero">
+    <h1>Analyze Your Resume with <span>AI</span></h1>
+    <p>Discover your resume score, missing skills and career opportunities.</p>
+</section>
+
+<div class="container">
+
+    <h2>Upload Your Resume</h2>
+
+    <label class="upload-box" for="resume">
+        <h3>📄 Upload Your Resume</h3>
+        <p>Click here to select a PDF or TXT file</p>
+        <p id="fileName">No file selected</p>
+    </label>
+
+    <input type="file" id="resume" accept=".pdf,.txt">
+
+    <h2>Job Description</h2>
+
+    <textarea id="jobDescription"
+    placeholder="Paste the job description here..."></textarea>
+
+    <button class="analyze" onclick="analyzeResume()">
+        ✨ Analyze My Resume
+    </button>
+
+    <div id="result">
+
+        <h2>Analysis Results</h2>
+
+        <div class="score-box">
+            <p>Your Resume Match Score</p>
+            <div class="score" id="score">0%</div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p id="feedback"></p>
+        </div>
+
+        <div class="result-card">
+            <h3>✅ Matching Keywords</h3>
+            <p id="matched"></p>
+        </div>
+
+        <div class="result-card">
+            <h3>❌ Missing Keywords</h3>
+            <p id="missing"></p>
+        </div>
+
+        <div class="result-card">
+            <h3>💡 Improvement Suggestions</h3>
+            <p id="suggestions"></p>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    AI Resume Analyzer | Build Your Career With Confidence
+</footer>
+
+<script>
+
+let resumeText = "";
+
+document.getElementById("resume").addEventListener("change", function(e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    document.getElementById("fileName").innerText = file.name;
+
+    if (file.type === "text/plain" || file.name.endsWith(".txt")) {
+
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+            resumeText = event.target.result;
+        };
+
+        reader.readAsText(file);
+
+    } else if (file.name.endsWith(".pdf")) {
+
+        document.getElementById("fileName").innerText =
+        file.name + " (PDF selected - extraction needed)";
+
+        resumeText = "";
+
+    } else {
+        alert("Please upload a PDF or TXT file.");
+    }
+});
+
+
+function analyzeResume() {
+
+    const job = document.getElementById("jobDescription")
+                       .value.toLowerCase();
+
+    if (!resumeText.trim()) {
+        alert("Please upload a TXT resume. PDF extraction requires an additional library.");
+        return;
+    }
+
+    if (!job.trim()) {
+        alert("Please enter a job description.");
+        return;
+    }
+
+    const stopWords = [
+        "the","and","for","with","you","are","this",
+        "that","will","have","from","our","your","who",
+        "job","work","years","required","ability","using"
+    ];
+
+    const words = job.match(/\b[a-zA-Z][a-zA-Z+#.]{1,}\b/g) || [];
+
+    const keywords = [...new Set(
+        words.map(word => word.toLowerCase())
+        .filter(word => !stopWords.includes(word))
+    )];
+
+    const matched = keywords.filter(word =>
+        resumeText.toLowerCase().includes(word)
+    );
+
+    const missing = keywords.filter(word =>
+        !resumeText.toLowerCase().includes(word)
+    );
+
+    const score = keywords.length
+        ? Math.round((matched.length / keywords.length) * 100)
+        : 0;
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("score").innerText = score + "%";
+
+    document.getElementById("progressBar").style.width = score + "%";
+
+    document.getElementById("feedback").innerText =
+        score >= 75 ? "Excellent Resume Match!"
+        : score >= 50 ? "Good Match! Some improvements needed."
+        : "Your resume needs improvement.";
+
+    document.getElementById("matched").innerText =
+        matched.length ? matched.join(", ") : "No matching keywords found.";
+
+    document.getElementById("missing").innerText =
+        missing.length ? missing.join(", ") : "No missing keywords found.";
+
+    document.getElementById("suggestions").innerHTML =
+        "1. Include relevant skills from the job description.<br><br>" +
+        "2. Add measurable achievements to your experience.<br><br>" +
+        "3. Use clear section headings.<br><br>" +
+        "4. Include relevant technical skills where accurate.<br><br>" +
+        "5. Keep your resume clear and easy to read.";
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+</script>
+
+</body>
+</html>
